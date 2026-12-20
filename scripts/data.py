@@ -16,8 +16,8 @@ import openpyxl
 CENSUS = "https://www2.census.gov/programs-surveys/gov-finances/data/GS00LOCALFIN.zip"
 OMB = "https://www.whitehouse.gov/wp-content/uploads/2026/04/hist03z1_fy2027.xlsx"
 # Order matches Census FIPS codes, including the nationwide aggregate.
-states = "US AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split()
-levels = {"001": "combined", "002": "state", "003": "local"}
+states = "US AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split()
+levels = {"002": "state"}
 years = ("2022", "2023", "2024")
 categories = {
     "education": [107, 120],
@@ -49,7 +49,7 @@ with ZipFile(fetch(CENSUS)) as archive, archive.open("GS00LOCALFIN.dat") as data
             record[int(row["AGG_DESC"][2:])] = int(row["AMOUNT"] or 0)
 
 codes = dict(zip(sorted(areas), states, strict=True))
-assert codes["06"] == "CA" and codes["11"] == "DC" and codes["36"] == "NY"
+assert codes["06"] == "CA" and "11" not in codes and codes["36"] == "NY"
 budgets = {}
 for (year, level, fips), record in records.items():
     amounts = {
@@ -59,7 +59,7 @@ for (year, level, fips), record in records.items():
     assert abs(diff) < 12, (year, level, fips, diff)
     amounts["other"] += diff  # reconcile rounding of published thousands
     budgets[f"{codes[fips]}-{level}-{year}"] = amounts
-assert len(budgets) == len(years) * (len(states) * 3 - 1)
+assert len(budgets) == len(years) * len(states)
 
 sheet = list(openpyxl.load_workbook(fetch(OMB), data_only=True).active.values)
 assert sheet[34][0] == "Total, Federal outlays"

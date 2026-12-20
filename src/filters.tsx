@@ -19,10 +19,7 @@ function Menu({ name, icon: Icon, value, options, change, searchable }: MenuProp
   const list = useRef<HTMLDivElement>(null)
   const q = query.trim().toLowerCase()
   const matches = Object.keys(options).filter(
-    (key) =>
-      options[key].toLowerCase().includes(q) ||
-      key.toLowerCase() === q ||
-      (key === 'DC' && 'washington dc'.includes(q)),
+    (key) => options[key].toLowerCase().includes(q) || key.toLowerCase() === q,
   )
   if (q) matches.sort((a, b) => Number(b.toLowerCase() === q) - Number(a.toLowerCase() === q))
   useEffect(() => {
@@ -59,7 +56,7 @@ function Menu({ name, icon: Icon, value, options, change, searchable }: MenuProp
     }
   }
   const id = 'list-' + name
-  const buttonLabel = value === 'DC' ? 'Washington, D.C.' : options[value]
+  const buttonLabel = options[value]
   return (
     <div className="menu" ref={root}>
       <button
@@ -143,12 +140,7 @@ export function Filters({ view, update }: { view: View; update: (v: View) => voi
         value={place}
         searchable
         change={(p) => {
-          const next =
-            level === 'federal' && p !== 'US'
-              ? 'combined'
-              : level === 'state' && p === 'DC'
-                ? 'local'
-                : level
+          const next = p === 'US' ? level : 'state'
           update({
             ...view,
             place: p,
@@ -160,18 +152,11 @@ export function Filters({ view, update }: { view: View; update: (v: View) => voi
       <Menu
         name="Government"
         icon={Layers}
-        options={
-          place === 'DC'
-            ? { combined: levels.combined, local: levels.local, federal: levels.federal }
-            : levels
-        }
+        options={levels}
         value={level}
         change={(l) => {
           if (l === level) return
-          const p =
-            l === 'federal' || (l === 'state' && previousPlace.current === 'DC')
-              ? 'US'
-              : previousPlace.current
+          const p = l === 'federal' ? 'US' : previousPlace.current
           update({
             ...view,
             place: p,

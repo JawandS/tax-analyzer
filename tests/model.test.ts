@@ -18,7 +18,7 @@ test('all supported combinations have a complete breakdown and shareable link', 
   for (const place in places)
     for (const level in levels)
       for (const year of years(level)) {
-        if ((level === 'federal' && place !== 'US') || (place === 'DC' && level === 'state')) continue
+        if (level === 'federal' && place !== 'US') continue
         const view = { place, level, year, table: true }
         count++
         assert.deepEqual(readView(link(view)), view)
@@ -59,13 +59,13 @@ test('all supported combinations have a complete breakdown and shareable link', 
           assert.ok(Math.abs(r.cents - (r.value / total) * 10000) < 1)
         }
       }
-  assert.equal(count, 469)
+  assert.equal(count, 157)
   assert.equal(count, Object.keys(budgets).length)
 })
 test('published control totals, thousands of dollars', () => {
   for (const [key, amount] of Object.entries({
-    'CA-combined-2024': 806345939,
-    'US-combined-2024': 4996443826,
+    'CA-state-2024': 316732361,
+    'US-state-2024': 2329405711,
     'US-federal-2025': 7011105000,
   })) {
     assert.equal(breakdown(budgets[key]).total, amount)
@@ -79,5 +79,19 @@ test('unsupported URL inputs normalize to valid records', () => {
     '?year=2025',
   ]) {
     assert.ok(budget(readView(query)))
+  }
+})
+test('only state and federal spending can be selected', () => {
+  assert.deepEqual(Object.keys(levels), ['state', 'federal'])
+  assert.equal(readView('').level, 'state')
+  assert.equal(places.DC, undefined)
+  for (const level of ['local', 'combined']) {
+    assert.deepEqual(readView('?place=NY&level=' + level + '&year=2023&view=table'), {
+      place: 'NY',
+      level: 'state',
+      year: '2023',
+      table: true,
+    })
+    assert.equal(readView('?place=DC&level=' + level).place, 'US')
   }
 })

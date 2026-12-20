@@ -4,9 +4,7 @@ import locations from './places.json' with { type: 'json' }
 
 export const places: Record<string, string> = locations
 export const levels: Record<string, string> = {
-  combined: 'State & local',
   state: 'State only',
-  local: 'Local only',
   federal: 'Federal',
 }
 export const years = (level: string) =>
@@ -39,9 +37,8 @@ export function readView(search: string): View {
   const params = new URLSearchParams(search)
   const p = params.get('place') || ''
   const l = params.get('level') || ''
-  let level = Object.hasOwn(levels, l) ? l : 'combined'
-  const place = level === 'federal' ? 'US' : Object.hasOwn(places, p) ? p : 'CA'
-  if (place === 'DC' && level === 'state') level = 'local'
+  const level = l === 'federal' ? 'federal' : 'state'
+  const place = level === 'federal' || p === 'DC' ? 'US' : Object.hasOwn(places, p) ? p : 'CA'
   const year = years(level).find((y) => y === params.get('year')) || years(level)[0]
   return { place, level, year, table: params.get('view') === 'table' }
 }

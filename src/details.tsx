@@ -93,15 +93,11 @@ export function Method() {
         Taxes fund part of that spending. Grants, fees, borrowing and other sources also contribute.
         These shares illustrate spending priorities and can’t trace an individual tax payment.
       </p>
-      <h3>State and local spending</h3>
+      <h3>State spending</h3>
       <p>
-        We use direct expenditures by function, including public utilities. Transfers between governments
-        are excluded to count money where it’s spent. For example, state aid spent by a school district
-        appears in the local view. Insurance trust payouts are outside this measure.
-      </p>
-      <p>
-        “Local only” combines local governments across the selected area. D.C. is classified as local.
-        United States aggregates the states and D.C. Census estimates can be revised.
+        The state view covers direct spending by the selected state government, including public
+        utilities. It excludes transfers to other governments, such as aid paid to school districts,
+        and insurance trust payouts. Selecting United States combines all 50 state governments.
       </p>
       <a target="_blank" rel="noreferrer" href={census}>
         U.S. Census Bureau · GS00LOCALFIN <ArrowUpRight size={15} />
